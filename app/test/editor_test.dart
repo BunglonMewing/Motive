@@ -214,7 +214,10 @@ void main() {
     await settle(t, () => tip('Remove keyframe'));
     await t.tap(find.byTooltip('Easing'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Ease out').last);
+    await t.tap(find.text('Ease out'));
+    await t.pump();
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
     // Each step waits for its edit to be kept: an Undo before the easing lands would undo the
     // keyframe instead.
     bool eased() => kept.isNotEmpty && kept.last.contains('cubicBezier');
