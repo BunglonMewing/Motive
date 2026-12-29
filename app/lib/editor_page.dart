@@ -14,6 +14,7 @@ import 'am_add_popup.dart';
 import 'am_blending.dart';
 import 'am_color_picker.dart';
 import 'am_drawing.dart';
+import 'am_easing.dart';
 import 'am_fonts.dart';
 import 'am_keypad.dart';
 import 'am_menus.dart';
@@ -1614,7 +1615,6 @@ class _EditorPageState extends State<EditorPage>
   }
 
   /// editEasingButton (m8): needs two keyframes on each, at the same times.
-  // shortcut: the preset menu stands in for the graph editor (OT2), as in the other tools.
   void _epEasing(BuildContext anchor, Layer l, EpContour c) {
     final props = _epKeyProps(l, c, easing: true);
     final states = [for (final p in props) ?l.props[p]];
@@ -1652,26 +1652,23 @@ class _EditorPageState extends State<EditorPage>
       }
     }
     final at = _easeKey(l, states.first);
-    final now = states.first.keys[at].easing;
-    showAmPopupMenu(anchor, [
-      for (final e in {...amEasings.keys, now})
-        (
-          amEasings[e] ?? 'Custom',
-          () => _edit({
-            'op': 'batch',
-            'ops': [
-              for (final p in props)
-                {
-                  'op': 'set_easing',
-                  'path': l.path,
-                  'prop': p,
-                  'index': at,
-                  'easing': e,
-                },
-            ],
-          }),
-        ),
-    ]);
+    showAmEasingEditor(
+      anchor,
+      easing: states.first.keys[at].easing,
+      onEasing: (e) => _edit({
+        'op': 'batch',
+        'ops': [
+          for (final p in props)
+            {
+              'op': 'set_easing',
+              'path': l.path,
+              'prop': p,
+              'index': at,
+              'easing': e,
+            },
+        ],
+      }),
+    );
   }
 
   // The trackpad (Su).
