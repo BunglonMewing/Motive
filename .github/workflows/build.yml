@@ -1,0 +1,104 @@
+# Runs the checks from CONTRIBUTING.md and builds an Android APK for every pull request and push
+# to main. The APK is a trial build: without the Android signing secrets it uses the debug key,
+# so it cannot update an installed release. Releases are built by release.yml from a version tag.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER: 3.44.0
+  RUST: 1.97.1
+  NDK: 28.2.13676358
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Put the app assets in place
+        run: |
+          # A fork may not have the build-assets release; then tests that need the assets are
+          # skipped, but Flutter still wants the files pubspec.yaml lists to exist.
+          tools/fetch_assets.sh || GH_REPO=coflyn/Motive tools/fetch_assets.sh || {
+            echo "::notice::No build-assets release here; tests that need the assets are skipped."
+            mkdir -p app/assets/am/effects/resource app/assets/am/effects/textures app/assets/am/shapes \
+              app/assets/am/thumb app/assets/am/fontthumb app/assets/am/fonts app/assets/am/icons app/assets/am/ui-fonts
+            touch app/assets/am/fontdb.json
+            for f in regular medium semibold bold; do
+              touch "app/assets/am/ui-fonts/spacegrotesk_$f.ttf"
+            done
+          }
+      - name: Install Flutter and Rust
+        run: tools/ci_setup.sh x86_64-unknown-linux-gnu
+      - name: Install what the Rust tests link against
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libasound2-dev pkg-config
+      - name: Test core
+        run: (cd core && cargo test)
+      - name: Test render
+        run: (cd render && cargo test)
+      - name: Analyze and test the app
+        run: |
+          cd app
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  android:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the app assets
+        run: |
+          tools/fetch_assets.sh || GH_REPO=coflyn/Motive tools/fetch_assets.sh ||
+            { echo "::error::No build-assets release holds am-assets.tar.gz; run tools/upload_assets.sh"; exit 1; }
+      - name: Install Flutter, Rust and the NDK
+        run: |
+          tools/ci_setup.sh aarch64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+          sudo apt-get update -q
+          sudo apt-get install -qy libclang-dev
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null || true
+          test -d "$ANDROID_HOME/ndk/$NDK"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+      - run: tools/build_android_core.sh
+      - name: Build the APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          if [ -n "$KEYSTORE" ] && [ -n "$KEY_PROPERTIES" ]; then
+            printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+            # The last storeFile counts.
+            printf '%s\nstoreFile=%s\n' "$KEY_PROPERTIES" "$RUNNER_TEMP/release.jks" > app/android/key.properties
+          else
+            echo "::notice::No Android signing secrets; the APK uses the debug key and cannot update a release."
+          fi
+          (cd app && flutter build apk --release --target-platform android-arm64)
+          rm -f app/android/key.properties "$RUNNER_TEMP/release.jks"
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          mkdir dist
+          cp app/build/app/outputs/flutter-apk/app-release.apk "dist/Motive-$version-android.apk"
+      - uses: actions/upload-artifact@v7
+        with: { name: android-apk, path: dist, if-no-files-found: error, retention-days: 14 }
