@@ -48,10 +48,10 @@ jobs:
           }
       - name: Install Flutter and Rust
         run: tools/ci_setup.sh x86_64-unknown-linux-gnu
-      - name: Install what the Rust tests link against
+      - name: Install what the Rust tests need
         run: |
           sudo apt-get update -q
-          sudo apt-get install -qy libasound2-dev pkg-config
+          sudo apt-get install -qy ffmpeg libasound2-dev libvulkan1 mesa-vulkan-drivers pkg-config
       - name: Test core
         run: (cd core && cargo test)
       - name: Test render
