@@ -99,7 +99,15 @@ jobs:
           else
             echo "::notice::No Android signing secrets; the APK uses the debug key and cannot update a release."
           fi
-          (cd app && flutter build apk --release --target-platform android-arm64)
+          # Maven Central sometimes rate-limits shared runner IPs (HTTP 429); retry with a pause.
+          for attempt in 1 2 3 4; do
+            if (cd app && flutter build apk --release --target-platform android-arm64); then
+              break
+            fi
+            if [ "$attempt" = 4 ]; then exit 1; fi
+            echo "::warning::APK build failed (attempt $attempt); retrying after a pause"
+            sleep $((attempt * 30))
+          done
           rm -f app/android/key.properties "$RUNNER_TEMP/release.jks"
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
           mkdir dist
