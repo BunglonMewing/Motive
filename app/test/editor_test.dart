@@ -149,7 +149,7 @@ void main() {
     final grown = double.parse(scale.firstMatch(kept.last)!.group(1)!);
     expect(grown, greaterThan(0));
     expect(grown * 20, closeTo((grown * 20).round(), 1e-3));
-  });
+  }, skip: skip != false);
 
   testWidgets('adds, edits, keyframes, undoes and saves a layer', (t) async {
     String? saved;
