@@ -56,6 +56,10 @@ jobs:
         run: (cd core && cargo test)
       - name: Test render
         run: (cd render && cargo test)
+      - name: Build the native libraries the Flutter tests load
+        run: |
+          (cd core && cargo build --release --lib)
+          (cd render && cargo build --release --lib)
       - name: Analyze and test the app
         run: |
           cd app
