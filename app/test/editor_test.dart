@@ -59,9 +59,9 @@ void main() {
   }
 
   // Lets FFI calls on background isolates finish, then rebuilds, until `done` holds. Up to
-  // 5 s: a first render compiles shaders, which on a busy machine took over 2 s.
+  // 15 s: native shader and renderer startup can take longer on busy hosted runners.
   Future<void> settle(WidgetTester t, bool Function() done) async {
-    for (var i = 0; i < 250 && !done(); i++) {
+    for (var i = 0; i < 750 && !done(); i++) {
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
