@@ -173,7 +173,8 @@ jobs:
       - name: Pack the app
         run: |
           mkdir dist
-          tar -czf "dist/Motive-$VERSION-linux-x64.tar.gz" --transform 's/^bundle/Motive/' \
+          # Not named Motive: extracted in Documents, it would mix with the projects folder there.
+          tar -czf "dist/Motive-$VERSION-linux-x64.tar.gz" --transform 's/^bundle/Motive-linux/' \
             -C app/build/linux/x64/release bundle
       - uses: actions/upload-artifact@v7
         with: { name: linux, path: dist, if-no-files-found: error, retention-days: 1 }
