@@ -3,9 +3,10 @@
 ## 0.2.0
 
 - Motive runs on Linux, thanks to @arsa0x
-  ([#4](https://github.com/coflyn/Motive/pull/4)). There is no download yet:
-  build it from source with `tools/build_linux.sh`. It needs FFmpeg 5.1 or
-  newer.
+  ([#4](https://github.com/coflyn/Motive/pull/4)). It needs FFmpeg 5.1 or
+  newer; the
+  [guide](https://github.com/coflyn/Motive/blob/main/guide.md#linux) explains
+  how to install both.
 - Windows: Clean Up in Settings emptied the temporary folder that every app
   shares. It now clears only Motive's own cache. If you use 0.1.0 on Windows,
   please update before using Clean Up.
