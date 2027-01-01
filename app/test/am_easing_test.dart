@@ -66,4 +66,43 @@ void main() {
     await t.pump();
     expect(got, ['cubicBezier 0.0 0.0 1.0 1.0']);
   });
+
+  testWidgets('overflow menu enables overshoot and disabling clamps', (t) async {
+    t.view.physicalSize = const Size(400, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final got = <String>[];
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AmEasingEditor(easing: 'linear', onEasing: got.add),
+        ),
+      ),
+    );
+    await t.tap(find.byTooltip('Curve options'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Enable Overshoot'));
+    await t.pumpAndSettle();
+
+    // With overshoot on the view grows by a quarter unit around the unit square, so
+    // (1, 1) sits at 5/6 across and 1/6 down.
+    final g = t.getRect(find.byKey(const ValueKey('am-easing-graph')));
+    final from = Offset(g.left + g.width * 5 / 6, g.top + g.height / 6);
+    final drag = await t.startGesture(from);
+    await drag.moveBy(Offset(g.width * 0.1, -g.height * 0.1));
+    await t.pump();
+    await drag.up();
+    await t.pump();
+    expect(got, hasLength(1));
+    final moved = AmBezier.tryParse(got.single)!;
+    expect(moved.p2.dx, closeTo(1.15, 1e-2));
+    expect(moved.p2.dy, closeTo(1.15, 1e-2));
+
+    await t.tap(find.byTooltip('Curve options'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Disable Overshoot'));
+    await t.pumpAndSettle();
+    expect(got, hasLength(2));
+    expect(got.last, 'cubicBezier 0.0 0.0 1.0 1.0');
+  });
 }
