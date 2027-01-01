@@ -17,7 +17,7 @@ import 'core/project_source.dart';
 import 'core/project_store.dart';
 
 /// The version this build is; a test keeps it equal to pubspec.yaml's.
-const appVersion = '0.1.1';
+const appVersion = '0.2.0';
 
 const _repo = 'coflyn/Motive';
 

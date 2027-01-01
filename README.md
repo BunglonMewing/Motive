@@ -1,13 +1,13 @@
 # Motive
 
-Motive is a motion graphics editor for Android, iOS, Mac and Windows. It opens
-Alight Motion projects (XML and `.amproj`), edits them on the same kind of
+Motive is a motion graphics editor for Android, iOS, Mac, Windows and Linux. It
+opens Alight Motion projects (XML and `.amproj`), edits them on the same kind of
 timeline, and saves them in a form Alight Motion can open again.
 
 Motive is an independent project. It is not made, endorsed or supported by
 Alight Creative, the makers of Alight Motion.
 
-It is at version 0.1.1. Expect bugs, and keep a backup of projects you care
+It is at version 0.2.0. Expect bugs, and keep a backup of projects you care
 about (Settings > Backup & Restore).
 
 ## What it does
@@ -25,6 +25,8 @@ Download the file for your device from
 [Releases](https://github.com/coflyn/Motive/releases) and follow
 [guide.md](guide.md). It covers Android, iPhone, Mac and Windows. The iPhone
 app is unsigned, so you sign it yourself while sideloading it.
+
+There is no Linux download yet. Build it with `tools/build_linux.sh`.
 
 At launch Motive asks GitHub whether there is a newer release. It never
 installs anything by itself.
