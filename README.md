@@ -1,13 +1,13 @@
 # Motive
 
-Motive is a motion graphics editor for Android, iOS, Mac and Windows. It opens
-Alight Motion projects (XML and `.amproj`), edits them on the same kind of
+Motive is a motion graphics editor for Android, iOS, Mac, Windows and Linux. It
+opens Alight Motion projects (XML and `.amproj`), edits them on the same kind of
 timeline, and saves them in a form Alight Motion can open again.
 
 Motive is an independent project. It is not made, endorsed or supported by
 Alight Creative, the makers of Alight Motion.
 
-It is at version 0.1.1. Expect bugs, and keep a backup of projects you care
+It is at version 0.2.0. Expect bugs, and keep a backup of projects you care
 about (Settings > Backup & Restore).
 
 ## What it does
@@ -23,8 +23,8 @@ about (Settings > Backup & Restore).
 
 Download the file for your device from
 [Releases](https://github.com/coflyn/Motive/releases) and follow
-[guide.md](guide.md). It covers Android, iPhone, Mac and Windows. The iPhone
-app is unsigned, so you sign it yourself while sideloading it.
+[guide.md](guide.md). It covers Android, iPhone, Mac, Windows and Linux. The
+iPhone app is unsigned, so you sign it yourself while sideloading it.
 
 At launch Motive asks GitHub whether there is a newer release. It never
 installs anything by itself.
@@ -34,12 +34,13 @@ installs anything by itself.
 - The Mac app cannot read WebM video.
 - The Windows app cannot read 10-bit video. H.265 export there needs a
   graphics card or an installed extension that encodes it.
+- The Linux app needs FFmpeg 5.1 or newer installed.
 - The iOS app has only been tested in the Simulator, not on a real iPhone.
 
 ## Where projects are kept
 
-On Mac and Windows they are in `Documents/Motive`. On a phone they are inside
-the app, so uninstalling it deletes them. Back them up first.
+On Mac, Windows and Linux they are in `Documents/Motive`. On a phone they are
+inside the app, so uninstalling it deletes them. Back them up first.
 
 ## Build
 
@@ -54,8 +55,8 @@ send a change.
 ## Release
 
 Pushing a version tag such as `v0.2.0` makes GitHub Actions build the APK, the
-unsigned IPA, the Mac DMG and the Windows installer, and publish them as a
-release. The steps before tagging are at the top of
+unsigned IPA, the Mac DMG, the Windows installer and the Linux archive, and
+publish them as a release. The steps before tagging are at the top of
 [release.yml](.github/workflows/release.yml).
 
 ## License

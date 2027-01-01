@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0
+
+- Motive runs on Linux, thanks to @arsa0x
+  ([#4](https://github.com/coflyn/Motive/pull/4)). It needs FFmpeg 5.1 or
+  newer; the
+  [guide](https://github.com/coflyn/Motive/blob/main/guide.md#linux) explains
+  how to install both.
+- Windows: Clean Up in Settings emptied the temporary folder that every app
+  shares. It now clears only Motive's own cache. If you use 0.1.0 on Windows,
+  please update before using Clean Up.
+- Windows also gets the Scale fix from 0.1.1, which had no Windows installer.
+- Motive's code is now under the GNU General Public License, version 3.
+
+Thanks also to @BunglonMewing, who reported the Android bugs fixed in 0.1.1.
+
 ## 0.1.1
 
 - Android 9 and older: the add menu lists sounds, photos and videos have

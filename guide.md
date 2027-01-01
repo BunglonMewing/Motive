@@ -9,6 +9,7 @@ Download the file for your device from
 | Android | `.apk` | Android 8 or newer, 64-bit ARM |
 | Mac | `.dmg` | Apple silicon, macOS 11 or newer |
 | Windows | `.exe` | 64-bit Windows |
+| Linux | `.tar.gz` | 64-bit x86, Ubuntu 24.04 or as recent, FFmpeg 5.1 or newer |
 
 ## iPhone and iPad
 
@@ -99,6 +100,19 @@ an export.
    not ask for an administrator.
 
 Uninstalling Motive keeps your projects in `Documents/Motive`.
+
+## Linux
+
+1. Install FFmpeg 5.1 or newer. On Ubuntu and Debian:
+   `sudo apt install ffmpeg`. Motive needs it for video and sound.
+2. Extract the `.tar.gz` where you want to keep the app.
+3. Open `motive` in the extracted `Motive-linux` folder. Keep it next to the
+   `data` and `lib` folders.
+
+Motive needs a Vulkan or OpenGL driver to draw the preview.
+
+To update, replace the `Motive-linux` folder with the new one. Your projects
+are in `Documents/Motive`; leave that folder alone.
 
 ## Updating
 
