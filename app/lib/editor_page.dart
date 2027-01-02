@@ -3324,15 +3324,13 @@ class _EditorPageState extends State<EditorPage>
   double _t(Layer l) =>
       (_msIn(l) - l.startMs) / (l.endMs - l.startMs).clamp(1, 1 << 31);
 
-  /// The keyframe whose easing the easing button edits: the one at the playhead, else the
-  /// next one after it (the stretch the playhead is in ends at that keyframe, and AM's e
-  /// attribute sets the stretch that ends at its keyframe), else the last one; -1 with fewer
-  /// than two keyframes.
+  /// The keyframe whose easing the easing button edits: the next keyframe after the
+  /// playhead, so at a keyframe it edits the stretch after it, else the last keyframe; -1
+  /// with fewer than two keyframes.
   int _easeKey(Layer l, PropState state) {
     if (state.keys.length < 2) return -1;
     final here = _keyHere(l, state);
-    if (here >= 0) return here;
-    final t = _t(l);
+    final t = here >= 0 ? state.keys[here].t : _t(l);
     var next = -1;
     for (final (i, k) in state.keys.indexed) {
       if (k.t > t && (next < 0 || k.t < state.keys[next].t)) next = i;

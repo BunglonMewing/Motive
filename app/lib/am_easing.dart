@@ -140,10 +140,14 @@ class _AmEasingEditorState extends State<AmEasingEditor> {
 
   void _move(Offset at, Size size) {
     if (_drag < 0) return;
-    var u = _toCurve(at, size, _dragView);
-    if (!_overshoot) u = _clamped(u);
+    final u = _toCurve(at, size, _dragView);
+    // AM frees only y under overshoot, within -2..3; x stays on the unit interval.
+    final x = u.dx.clamp(0.0, 1.0).toDouble();
+    final y = _overshoot
+        ? u.dy.clamp(-2.0, 3.0).toDouble()
+        : u.dy.clamp(0.0, 1.0).toDouble();
     setState(() {
-      _curve = _curve.withPoint(_drag, u);
+      _curve = _curve.withPoint(_drag, Offset(x, y));
       _easing = _curve.text;
     });
   }

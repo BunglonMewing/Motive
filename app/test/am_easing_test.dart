@@ -95,7 +95,8 @@ void main() {
     await t.pump();
     expect(got, hasLength(1));
     final moved = AmBezier.tryParse(got.single)!;
-    expect(moved.p2.dx, closeTo(1.15, 1e-2));
+    // Overshoot frees y only: x stays in 0..1.
+    expect(moved.p2.dx, 1.0);
     expect(moved.p2.dy, closeTo(1.15, 1e-2));
 
     await t.tap(find.byTooltip('Curve options'));
